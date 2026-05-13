@@ -1,0 +1,13 @@
+name: cowrie
+description: SSH and Telnet honeypot to monitor and record brute-force login activities
+enabled: true
+ports:
+- host: 2222
+  container: 22
+  description: SSH honeypot service
+env:
+volumes:
+- data/cowrie/log:/home/cowrie/cowrie/log
+- data/cowrie/downloads:/home/cowrie/cowrie/dl
+- data/cowrie/keys:/home/cowrie/cowrie/etc
+- data/cowrie/log/tty:/home/cowrie/cowrie/log/tty

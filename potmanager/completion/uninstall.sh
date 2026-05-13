@@ -1,0 +1,119 @@
+#!/bin/bash
+# Uninstall script for PotManager bash completion
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMPLETION_SCRIPT="${SCRIPT_DIR}/potmanager-completion.bash"
+
+echo "PotManager Bash Completion Uninstaller"
+echo "================================="
+
+# Function to remove bash completion
+remove_bash_completion() {
+    echo "Removing bash completion..."
+    
+    # Check system-wide installation
+    if [[ -f "/etc/bash_completion.d/potmanager" ]]; then
+        if [[ $EUID -eq 0 ]]; then
+            rm -f /etc/bash_completion.d/potmanager
+            echo "✓ Removed system-wide completion from /etc/bash_completion.d/potmanager"
+        else
+            echo "⚠️  System-wide completion found at /etc/bash_completion.d/potmanager"
+            echo "   Run: sudo rm /etc/bash_completion.d/potmanager"
+        fi
+    fi
+    
+    # Check user-specific installation
+    if [[ -f "${HOME}/.bash_completion.d/potmanager" ]]; then
+        rm -f "${HOME}/.bash_completion.d/potmanager"
+        echo "✓ Removed user completion from ${HOME}/.bash_completion.d/potmanager"
+    fi
+    
+   # Check .bashrc for completion lines
+    if [[ -f "${HOME}/.bashrc" ]]; then
+        BACKUP="${HOME}/.bashrc.potmanager.backup-latest"
+
+        # Backup cuma sekali (atau replace biar selalu fresh)
+        if [[ ! -e "$BACKUP" ]]; then
+            cp "${HOME}/.bashrc" "$BACKUP"
+            echo "✓ Created backup: $BACKUP"
+        else
+            echo "✓ Backup already exists: $BACKUP (not creating new one)"
+        fi
+
+        # Remove completion lines
+        temp_file=$(mktemp)
+        removed_lines=0
+        while IFS= read -r line; do
+            if [[ "$line" =~ potmanager-completion ]] || [[ "$line" =~ "PotManager bash completion" ]]; then
+                echo "  Removing line: $line"
+                ((removed_lines++))
+            else
+                echo "$line" >> "$temp_file"
+            fi
+        done < "${HOME}/.bashrc"
+
+        if [[ $removed_lines -gt 0 ]]; then
+            mv "$temp_file" "${HOME}/.bashrc"
+            echo "✓ Removed $removed_lines completion lines from ${HOME}/.bashrc"
+        else
+            rm -f "$temp_file"
+            echo "✓ No completion lines found in ${HOME}/.bashrc"
+        fi
+    fi
+}
+
+# Function to clean up completion files
+cleanup_completion_files() {
+    echo "Cleaning up completion files..."
+    
+    # List completion files
+    echo "Completion files in $SCRIPT_DIR:"
+    ls -la "$SCRIPT_DIR"/*.bash 2>/dev/null || echo "  No completion files found"
+    
+    # Ask if user wants to remove completion files
+    echo ""
+    read -p "Do you want to remove completion files from $SCRIPT_DIR? [y/N]: " -n 1 -r
+    echo
+    
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        rm -f "$SCRIPT_DIR"/*.bash
+        echo "✓ Removed completion files from $SCRIPT_DIR"
+    else
+        echo "✓ Keeping completion files in $SCRIPT_DIR"
+    fi
+}
+
+# Main uninstall logic
+echo "This will remove PotManager bash completion from your system."
+echo ""
+
+# Confirm uninstall
+read -p "Are you sure you want to uninstall PotManager completion? [y/N]: " -n 1 -r
+echo
+
+if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+    echo "Uninstall cancelled."
+    exit 0
+fi
+
+echo ""
+
+# Remove bash completion
+remove_bash_completion
+
+echo ""
+
+# Clean up files (optional)
+cleanup_completion_files
+
+echo ""
+echo "✅ Uninstall complete!"
+echo ""
+echo "To apply changes:"
+echo "1. Restart your shell, or"
+echo "2. Run: source ~/.bashrc"
+echo ""
+echo "Note: Backup files have been created with .potmanager.backup extension"
+echo "You can restore them if needed."
