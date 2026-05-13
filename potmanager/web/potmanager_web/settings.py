@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-HPONE_ROOT = BASE_DIR.parent
+POTMANAGER_ROOT = BASE_DIR.parent
 
-if str(HPONE_ROOT) not in sys.path:
-    sys.path.insert(0, str(HPONE_ROOT))
+if str(POTMANAGER_ROOT) not in sys.path:
+    sys.path.insert(0, str(POTMANAGER_ROOT))
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
